@@ -1,10 +1,11 @@
 import { listFonts } from "@/services/font-service";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { appDataDir, resourceDir } from "@tauri-apps/api/path";
-import { isCJKEnv } from "./misc";
+import { isCJKEnv,getOSPlatform } from "./misc";
 
 let cachedBuiltInFontUrl: string | null = null;
 
+const isWindows = getOSPlatform() === "windows";
 const getBuiltInFontUrl = async (): Promise<string> => {
   if (cachedBuiltInFontUrl) {
     return cachedBuiltInFontUrl;
@@ -14,7 +15,7 @@ const getBuiltInFontUrl = async (): Promise<string> => {
     const resDir = await resourceDir();
     console.log("[Font] resourceDir:", resDir);
 
-    const fontPath = `${resDir}/resources/fonts/ChillHuoFangSong_Regular.woff2`;
+    const fontPath = isWindows?`${resDir}\resources\fonts\ChillHuoFangSong_Regular.woff2`:`${resDir}/resources/fonts/ChillHuoFangSong_Regular.woff2`;
     console.log("[Font] fontPath:", fontPath);
 
     const fontUrl = convertFileSrc(fontPath);

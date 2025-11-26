@@ -39,6 +39,7 @@ export default function LlamaSettings() {
   const [customDimension, setCustomDimension] = useState<number>(1024);
   const [appDataDir, setAppDataDir] = useState("");
   const [isMacOS, setIsMacOS] = useState(false);
+  const [isWindows, setIsWindows] = useState(false);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
@@ -100,6 +101,7 @@ export default function LlamaSettings() {
   useEffect(() => {
     const osType = getOsType();
     setIsMacOS(osType === "macos");
+    setIsWindows(osType === "windows");
   }, []);
 
   async function handleDownloadPresetModel(model: PresetModel) {
@@ -218,7 +220,8 @@ export default function LlamaSettings() {
       await new Promise((r) => setTimeout(r, 200));
 
       setServerStatus("启动 Embedding 服务器…");
-      const fullModelPath = `${appDataDir}/llamacpp/models/${modelPath}`;
+      console.log("isWindows?"+isWindows)
+      const fullModelPath = isWindows?`${appDataDir}\\llamacpp\\models\\${modelPath}`:`${appDataDir}/llamacpp/models/${modelPath}`
       const session = await serverManager.startEmbeddingServer(fullModelPath);
       setCurrentSession(session);
       setServerStatus(`服务器启动成功 | PID: ${session.pid} | Port: ${session.port}`);
@@ -286,7 +289,7 @@ export default function LlamaSettings() {
   return (
     <div className="space-y-4 p-4 pt-3 text-neutral-800 dark:text-neutral-100">
       <VectorModelManager />
-      {isMacOS && (
+      {(isMacOS || isWindows) && (
         <>
           <div className="flex items-center justify-center">
             <div className="flex-grow border-neutral-300 border-t dark:border-neutral-600" />

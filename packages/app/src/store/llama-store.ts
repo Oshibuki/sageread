@@ -4,6 +4,7 @@ import { PRESET_EMBEDDING_MODELS, PRESET_MODELS_VERSION, type PresetModel } from
 import { tauriStorageKey } from "@/constants/tauri-storage";
 import { tauriStorage } from "@/lib/tauri-storage";
 import { getAppDataDir } from "@/services/model-service";
+import { getOSPlatform } from "@/utils/misc";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -205,7 +206,8 @@ export const useLlamaStore = create<LlamaState>()(
           const serverManager = new LlamaServerManager();
 
           const appDataDir = await getAppDataDir();
-          const fullModelPath = `${appDataDir}/llamacpp/models/${modelPath}`;
+          const isWindows = getOSPlatform() === "windows";
+          const fullModelPath = isWindows?`${appDataDir}\\llamacpp\\models\\${modelPath}`:`${appDataDir}/llamacpp/models/${modelPath}`;
 
           const session = await serverManager.startEmbeddingServer(fullModelPath);
           set({ currentSession: session });
