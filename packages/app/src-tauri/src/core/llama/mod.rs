@@ -44,7 +44,7 @@ pub(crate) fn backend_platform_dir() -> Result<(&'static str, bool), String> {
     } else if cfg!(target_os = "linux") {
         Ok(("ubuntu-x64", true))
     } else if cfg!(target_os = "windows") {
-        Ok(("win-avx2-x64", true))
+        Ok(("win-vulkan-x64", true))
     } else {
         Err("Unsupported platform".to_string())
     }
